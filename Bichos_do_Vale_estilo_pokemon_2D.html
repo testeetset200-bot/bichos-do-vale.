@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bichos do Vale</title>
+<meta name="claude:search" content="Bichos do Vale é um protótipo de RPG de capturar criaturas, no estilo de Pokémon. O jogador anda por um mapa em grade, enfrenta bichos no mato em batalhas por turno, captura e desafia uma treinadora.">
+<style>
+:root{color-scheme:light;--bg:#e8f0e4;--fg:#1d3327;--card:#fff;--g:#a8cf7a;--t:#4f8f45;--p:#e3cf9a;--a:#35586e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14231c;--fg:#e5efe2;--card:#213529;--g:#47663a;--t:#2b5a30;--p:#7d6c45;--a:#9cc4dc}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#14231c;--fg:#e5efe2;--card:#213529;--g:#47663a;--t:#2b5a30;--p:#7d6c45;--a:#9cc4dc}
+
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font:16px system-ui,sans-serif}
+main{position:relative;width:100vw;height:100dvh;max-width:none;margin:0;padding:0;display:flex;align-items:center;justify-content:center;background:#000}
+h1,#msg{display:none}
+#view{width:100vw;position:relative;display:block}
+.game-stage{position:relative;width:100vw;aspect-ratio:3/2;max-height:100dvh;overflow:hidden;background:#70b94a;touch-action:none}
+#map{display:block;width:100%;height:100%;aspect-ratio:auto;image-rendering:pixelated;border:0;border-radius:0;box-shadow:none;background:#70b94a}
+.game-overlay{position:absolute;inset:0;pointer-events:none}
+.game-overlay button,.game-overlay .joystick{pointer-events:auto}
+.game-run{position:absolute;right:2%;top:2%;width:clamp(54px,12vw,82px);height:clamp(54px,12vw,82px);border-radius:50%;padding:0;font-size:clamp(24px,5vw,38px);color:#fff;background:radial-gradient(circle at 35% 30%,#b9f78b,#4b9b31 68%,#286020);border:4px solid #d8f6b4;box-shadow:0 3px 8px #163b22aa}
+.game-joystick{position:absolute;left:2%;bottom:2%;width:clamp(116px,26vw,166px);height:clamp(116px,26vw,166px);border-radius:50%;border:5px solid #d8e1d2aa;background:radial-gradient(circle,#ffffff24 0 32%,#354e4b77 34% 100%);box-shadow:inset 0 0 0 6px #ffffff24,0 3px 10px #0008;touch-action:none;user-select:none}
+.game-joystick .stick{width:38%;height:38%;border-radius:50%;border:4px solid #dce8dc99;background:linear-gradient(145deg,#cbd9c9bb,#536b62bb);box-shadow:0 3px 8px #0008}
+.game-side{position:absolute;right:2%;bottom:5%;display:flex;flex-direction:column;gap:12px}
+.game-side button{width:clamp(54px,12vw,78px);height:clamp(54px,12vw,78px);border-radius:50%;padding:0;font-size:clamp(24px,5vw,38px);color:#fff;background:radial-gradient(circle at 35% 30%,#fff,#9ba9a0 58%,#46534d);border:4px solid #e1e8e2;box-shadow:0 3px 8px #0008}
+.game-overlay button:active{transform:scale(.94)}
+#view>.pad,#view>p,#view>.acts{display:none!important}
+
+h1{font-size:1.3rem;margin:0 0 8px}
+button{font:inherit;font-weight:800;padding:12px;border:3px solid #334b3a;border-radius:4px;background:#f4e7c5;color:#263629;box-shadow:0 3px 0 #263629;touch-action:manipulation}button:active{transform:translateY(2px);box-shadow:0 1px 0 #263629}
+button:disabled{opacity:.4}
+.pad{display:flex;justify-content:flex-start;align-items:center;margin:14px 8px;min-height:132px}.joystick{width:124px;height:124px;border-radius:50%;position:relative;border:4px solid #334b3a;background:radial-gradient(circle,#ffffff55 0 32%,#4c6c4b55 34% 100%);box-shadow:inset 0 0 0 5px #ffffff33,0 4px 0 #263629;touch-action:none;user-select:none}.stick{position:absolute;width:52px;height:52px;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #263b2b;background:linear-gradient(145deg,#f8f0d8,#b8c99e);box-shadow:0 3px 0 #263629;pointer-events:none}.joy-hint{font-size:12px;margin-left:12px;opacity:.75}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.box{background:#f1e6c8;color:#263629;border:3px solid #354a38;border-radius:4px;padding:8px;margin-bottom:8px;box-shadow:0 3px 0 #263629}
+.box b{display:block}.s{font-size:clamp(48px,10vw,76px);text-align:center;filter:drop-shadow(2px 3px 0 #243526)}
+progress{width:100%;height:13px;accent-color:#72b94b}#msg{background:#f2e7c9;color:#263629;border:3px solid #354a38;padding:8px;border-radius:4px;min-height:2em;font-weight:700}.battle{position:relative;overflow:hidden;min-height:260px;aspect-ratio:16/9;border:4px solid #293e32;background:linear-gradient(#6c9cf2 0 42%,#f4c9d5 42% 51%,#7fc35a 51% 70%,#3e8745 70%);box-shadow:0 4px 0 #17251b;margin-bottom:8px}.battle:before{content:"";position:absolute;left:-5%;right:-5%;bottom:0;height:36%;background:repeating-linear-gradient(165deg,#367d43 0 9px,#5ca34b 9px 17px);clip-path:polygon(0 40%,18% 0,38% 35%,59% 5%,78% 38%,100% 0,100% 100%,0 100%)}.monster{position:absolute;z-index:1;font-size:clamp(54px,13vw,100px);filter:drop-shadow(3px 5px 0 #263b2b);line-height:1}.monster.enemy{right:12%;top:24%}.monster.player{left:12%;bottom:10%}.hud{position:absolute;z-index:2;background:#f2e7c9;border:3px solid #354a38;color:#263629;padding:5px 8px;width:42%;font-size:clamp(11px,2.3vw,15px);box-shadow:2px 3px 0 #263629}.hud.enemy{left:2%;top:3%}.hud.player{right:2%;bottom:3%}.hud strong{display:block}.battle-actions button{font-size:clamp(12px,2.5vw,16px)}@media(max-width:380px){main{padding:6px}.battle{min-height:210px}}
+#msg{min-height:3em}
+</style>
+</head>
+<body>
+<main>
+<h1>Bichos do Vale</h1>
+<p id="msg" aria-live="polite"></p>
+<div id="view"></div>
+</main>
+<script>
+// nome, ícone, tipo, vida, força
+const D={brasito:["Brasito","🦊","fogo",34,9],gotim:["Gotim","🐸","água",38,8],brotel:["Brotel","🦔","planta",42,7],zumbim:["Zumbim","🐝","inseto",28,8],pingo:["Pingo","🐙","água",32,8],faisco:["Faísco","🦎","fogo",30,9],rei:["Corujão","🦉","voador",55,10],
+miau:["Miaurin","🐈","normal",36,8],volt:["Voltim","🐁","elétrico",30,9],geleco:["Geleco","🐧","gelo",36,8],socao:["Socão","🦍","lutador",40,9],peco:["Peçonho","🐍","veneno",34,8],toca:["Tocão","🦡","terra",40,8],pluma:["Pluminha","🐦","voador",30,8],mente:["Mentix","🐒","psíquico",32,9],rocho:["Rochedo","🐢","pedra",46,7],sustin:["Sustin","👻","fantasma",32,9],draco:["Dracolim","🐉","dragão",40,9],breu:["Breu","🦇","sombrio",32,9],lata:["Latão","🦀","aço",44,7],fadis:["Fadis","🦋","fada",30,9]};
+// por tipo: [forte contra, fraco contra, não afeta]
+const TIPOS={
+normal:["","pedra aço","fantasma"],
+fogo:["planta gelo inseto aço","fogo água pedra dragão"],
+água:["fogo terra pedra","água planta dragão"],
+planta:["água terra pedra","fogo planta veneno voador inseto dragão aço"],
+elétrico:["água voador","elétrico planta dragão","terra"],
+gelo:["planta terra voador dragão","fogo água gelo aço"],
+lutador:["normal gelo pedra sombrio aço","veneno voador psíquico inseto fada","fantasma"],
+veneno:["planta fada","veneno terra pedra fantasma","aço"],
+terra:["fogo elétrico veneno pedra aço","planta inseto","voador"],
+voador:["planta lutador inseto","elétrico pedra aço"],
+psíquico:["lutador veneno","psíquico aço","sombrio"],
+inseto:["planta psíquico sombrio","fogo lutador veneno voador fantasma aço fada"],
+pedra:["fogo gelo voador inseto","lutador terra aço"],
+fantasma:["psíquico fantasma","sombrio","normal"],
+dragão:["dragão","aço","fada"],
+sombrio:["psíquico fantasma","lutador sombrio fada"],
+aço:["gelo pedra fada","fogo água elétrico aço"],
+fada:["lutador dragão sombrio","fogo veneno aço"]};
+const MAPA=[
+"AAAAAAAAAAAAAAAAAA",
+"AHCCTTTTCCAATTTTCA",
+"AC.CTTTTCCAATTTTCA",
+"AC.......CCCTTCCCA",
+"ACCCTTTC.CCCCCCTTA",
+"AAACTTTC........TA",
+"ATTCCCCCCAAAAAC.TA",
+"ATTTTCCCCAAAAAC.CA",
+"ATTTTTTCCCCHCCC.CA",
+"ACTTTTC..........A",
+"AAACCCC.CTTTTTTCCA",
+"ATTTC...CTTTTTTTCA",
+"ATTTC.CAAATTTTTTCA",
+"ATTTC.CAAACCCCTTCA",
+"ACCCC.........CCBA",
+"AAAAAAAAAAAAAAAAAA"];
+let pos,time,ativo,redes,foe,venceu;
+const $=id=>document.getElementById(id),say=t=>$("msg").textContent=t;
+const novo=(k,lv=3)=>({k,lv,sx:Math.random()<.5?"♂":"♀",xp:0,bonus:lv-3,max:D[k][3]+(lv-3)*4,hp:D[k][3]+(lv-3)*4});
+// formas evoluídas, na mesma ordem de D
+"Brasarão🐺 Gotanque🐊 Brotauro🦏 Zumbrão🪲 Pingão🦑 Faiscão🦖 Corujarca🦅 Miaurão🐅 Voltão🐆 Gelecão🐻 Socozão🦍 Peçonhaço🐲 Tocazão🐗 Plumaço🦜 Mentão🦧 Rochedão🐘 Sustão👹 Dracão🦕 Breuzão🐦‍⬛ Latãozão🦂 Fadona🦄".split(" ").forEach((s,i)=>{const k=Object.keys(D)[i],a=[...s],p=s.search(/\p{Extended_Pictographic}/u);D[k+"2"]=[s.slice(0,p),s.slice(p),D[k][2],D[k][3]+18,D[k][4]+3]});
+function sobe(m){
+ m.xp=0;m.lv++;m.bonus++;m.max+=4;m.hp+=4;
+ let t=` ${D[m.k][0]} subiu para o nível ${m.lv}!`;
+ const e=D[m.k+"2"];
+ if(m.lv>=6&&e){t+=` ${D[m.k][0]} evoluiu para ${e[0]}! ✨`;m.max+=18;m.hp+=18;m.k+="2"}
+ return t;
+}
+const SAVE_KEY="bichos-do-vale-save-v1";
+// Alguns navegadores Android bloqueiam localStorage ao abrir HTML como arquivo.
+function lerSave(){try{return window.localStorage ? localStorage.getItem(SAVE_KEY) : null}catch(e){return null}}
+function gravarSave(valor){try{if(window.localStorage)localStorage.setItem(SAVE_KEY,valor);return true}catch(e){return false}}
+function limparSave(){try{if(window.localStorage)localStorage.removeItem(SAVE_KEY)}catch(e){}}
+function salvar(){
+ try{
+  if(!time?.length)return;
+  if(!gravarSave(JSON.stringify({time,ativo,redes,pos,venceu}))) say("Jogo funcionando, mas este navegador não permite salvar o progresso.");
+ }catch(e){say("Não foi possível salvar neste navegador.");}
+}
+function carregar(){
+ try{
+  const s=JSON.parse(lerSave()||"null");
+  if(!s||!Array.isArray(s.time)||!s.time.length)return false;
+  time=s.time;ativo=Math.max(0,Math.min(s.ativo||0,time.length-1));
+  redes=s.redes??8;pos=Array.isArray(s.pos)?s.pos:[2,3];venceu=!!s.venceu;
+  say("Progresso carregado! Continue sua aventura.");
+  mapa();return true;
+ }catch(e){return false;}
+}
+function apagarSave(){
+ limparSave();
+ inicio();
+}
+function inicio(){
+ say("Escolha seu primeiro parceiro. Fogo vence planta, planta vence água, água vence fogo.");
+ $("view").innerHTML='<div class="acts"></div>';
+ if(lerSave())btn("▶ Continuar aventura",()=>{if(!carregar())say("Não foi possível carregar o progresso.")});
+ ["brasito","gotim","brotel"].forEach(k=>btn(`${D[k][1]} ${D[k][0]} (${D[k][2]})`,()=>{time=[novo(k)];ativo=0;redes=8;pos=[2,3];venceu=false;say("Os bichos aparecem e somem no mato: ande até um para batalhar. 🏠 cura; 🧢 é a treinadora.");mapa()}));
+}
+function btn(t,f,off){const b=document.createElement("button");b.textContent=t;b.onclick=f;b.disabled=!!off;$("view").querySelector(".acts,.pad").append(b);return b}
+function mapa(){
+ foe=null;
+ salvar();
+ $("view").innerHTML='<div class="game-stage"><canvas id="map" width="256" height="144" role="img" aria-label="Mapa 2D em pixel art do vale"></canvas><div class="game-overlay"><button class="game-run" id="runBtn" aria-label="Correr">🏃</button><div class="joystick game-joystick" id="joystick" aria-label="Joystick para mover o personagem" role="application"><div class="stick" id="stick"></div></div><div class="game-side"><button id="talkBtn" aria-label="Conversar">☻</button><button id="homeBtn" aria-label="Menu inicial">⌂</button></div></div></div>';
+ desenha();
+ configurarJoystick();
+ $("runBtn").onclick=()=>{correndo=!correndo;say(correndo?"Corrida ativada":"Corrida desativada");$("runBtn").style.filter=correndo?"brightness(1.25)":"none"};
+ $("talkBtn").onclick=()=>say(`Redes: ${redes}. Equipe: `+time.map(m=>`${D[m.k][1]} Nv ${m.lv}`).join(", "));
+ $("homeBtn").onclick=()=>{salvar();inicio()};
+}
+
+let joyTimer=null,joyDir=[0,0],correndo=false;
+function configurarJoystick(){
+ const base=$("joystick"),stick=$("stick");if(!base||!stick)return;
+ const mover=(ev)=>{
+  const r=base.getBoundingClientRect(),dx=ev.clientX-(r.left+r.width/2),dy=ev.clientY-(r.top+r.height/2);
+  const max=34,len=Math.hypot(dx,dy),scale=len>max?max/len:1;
+  stick.style.left=`calc(50% + ${dx*scale}px)`;stick.style.top=`calc(50% + ${dy*scale}px)`;
+  if(len<13){joyDir=[0,0];return}
+  if(Math.abs(dx)>Math.abs(dy))joyDir=[Math.sign(dx),0];else joyDir=[0,Math.sign(dy)];
+  if(!joyTimer&& (joyDir[0]||joyDir[1])){andar(...joyDir);joyTimer=setInterval(()=>{if(joyDir[0]||joyDir[1])andar(...joyDir)},correndo?105:190)}
+ };
+ const soltar=()=>{joyDir=[0,0];if(joyTimer){clearInterval(joyTimer);joyTimer=null}stick.style.left="50%";stick.style.top="50%"};
+ base.addEventListener("pointerdown",e=>{base.setPointerCapture(e.pointerId);mover(e)});
+ base.addEventListener("pointermove",e=>{if(e.buttons)mover(e)});
+ base.addEventListener("pointerup",soltar);base.addEventListener("pointercancel",soltar);base.addEventListener("lostpointercapture",soltar);
+}
+
+function andar(x,y){
+ const nx=pos[0]+x,ny=pos[1]+y,c=MAPA[ny]?.[nx];
+ if(!c||c=="A")return;
+ pos=[nx,ny];say("");
+ if(c=="H"){time.forEach(m=>m.hp=m.max);redes=8;say("Equipe curada e redes repostas.")}
+ if(c=="B"){if(venceu)say("“Você já me venceu, campeão!”");else return luta("rei",true)}
+ const achado=bichos.find(m=>m.x==nx&&m.y==ny&&m.fim>Date.now());
+ if(achado){bichos=[];return luta(achado.k)}
+ mapa();
+}
+function luta(k,chefe){
+ salvar();
+ if(!time.some(m=>m.hp>0)){mapa();return}
+ if(!time[ativo].hp)ativo=time.findIndex(m=>m.hp>0);
+ foe={...novo(k,chefe?6:2+(Math.random()*3|0)),chefe};
+ say(chefe?"A treinadora Lia desafia você!":`Um ${D[k][0]} selvagem apareceu!`);tela();
+}
+const card=m=>`<div class="box"><div class="s">${D[m.k][1]}</div><b>${D[m.k][0]} ${m.sx}</b><b>Nível ${m.lv}</b>Tipo ${D[m.k][2]}<br><progress max="${m.max}" value="${m.hp}"></progress>${m.hp}/${m.max}</div>`;
+function tela(){
+ const m=time[ativo],e=foe;
+ const pct=v=>Math.max(0,Math.round(v*100));
+ $("view").innerHTML=`<section class="battle" aria-label="Batalha de bichos">
+  <div class="hud enemy"><strong>${D[e.k][0]} Nv ${e.lv}</strong><progress max="${e.max}" value="${e.hp}"></progress>${e.hp}/${e.max} HP</div>
+  <div class="monster enemy">${D[e.k][1]}</div>
+  <div class="monster player">${D[m.k][1]}</div>
+  <div class="hud player"><strong>${D[m.k][0]} Nv ${m.lv}</strong><progress max="${m.max}" value="${m.hp}"></progress>${m.hp}/${m.max} HP</div>
+ </section><div class="acts battle-actions"></div>`;
+ btn("⚔ Investida",()=>turno(false));
+ btn("✦ Golpe de "+D[m.k][2],()=>turno(true));
+ btn(`🕸 Rede (${redes})`,capturar,e.chefe||!redes);
+ btn("⇄ Trocar bicho",()=>{let i=ativo;do i=(i+1)%time.length;while(!time[i].hp);ativo=i;revide(`Vai, ${D[time[i].k][0]}!`)},time.filter(x=>x.hp).length<2);
+ btn("Correr",()=>{say("Você fugiu.");mapa()},e.chefe);
+}
+function dano(a,d,especial){
+ let n=D[a.k][4]+a.bonus,x="";
+ if(especial){
+  const t=D[a.k][2],u=D[d.k][2];
+  const [f,fr,nao]=TIPOS[t].map(s=>s.split(" "));
+  if(nao?.includes(u)){n=0;x=" Não teve efeito."}else if(f.includes(u)){n*=1.7;x=" Super eficaz!"}else if(fr.includes(u)){n*=.6;x=" Pouco eficaz."}else n*=1.1;
+ }
+ n=Math.round(n*(.85+Math.random()*.3));d.hp=Math.max(0,d.hp-n);
+ return `${D[a.k][0]} causou ${n}.${x}`;
+}
+function turno(e){
+ const m=time[ativo],t=dano(m,foe,e);
+ if(foe.hp)return revide(t);
+ let fim=t+` ${D[foe.k][0]} caiu!`;
+ if(++m.xp>=2||foe.chefe)fim+=sobe(m);
+ if(foe.chefe){venceu=true;fim+=" Você venceu a treinadora Lia! 🏆"}
+ say(fim);mapa();
+}
+function capturar(){
+ redes--;
+ if(Math.random()<.9-.75*foe.hp/foe.max){time.push(foe);say(`${D[foe.k][0]} entrou para a equipe!`);return mapa()}
+ revide("O bicho escapou da rede!");
+}
+function revide(t){
+ const m=time[ativo];
+ t+=" "+dano(foe,m,Math.random()<.4);
+ if(!m.hp){
+  const i=time.findIndex(x=>x.hp>0);
+  if(i<0){time.forEach(x=>x.hp=x.max);redes=8;pos=[2,3];say(t+" Sua equipe desmaiou e foi levada para casa.");return mapa()}
+  ativo=i;t+=` Entra ${D[time[i].k][0]}.`;
+ }
+ say(t);tela();
+}
+addEventListener("keydown",e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d&&time&&!foe){e.preventDefault();andar(...d)}});
+let vis,passo=0,bichos=[];
+const BONECO=["....hhhh....","...hhhhhh...","..hhhhhhhh..","..hsssssSh..","..hsosso.h..","...ssssss...","..cccccccc..",".sccccccccs.",".s.cccccc.s.","...cccccc...","...pp..pp...","...bb..bb..."];
+function desenha(){
+ const el=$("map");if(!el||!pos)return;
+ const g=el.getContext("2d"),W=MAPA[0].length,H=MAPA.length;
+ g.imageSmoothingEnabled=false;
+ if(!vis||Math.abs(vis[0]-pos[0])+Math.abs(vis[1]-pos[1])>2)vis=[...pos];
+ let andando=false;
+ vis=vis.map((v,i)=>{const d=pos[i]-v;if(d)andando=true;return v+Math.sign(d)*Math.min(Math.abs(d),.12)});
+ if(andando)passo++;
+ const lim=(v,m,half,view)=>Math.round(Math.max(0,Math.min(v*16-half,m*16-view))),cx=lim(vis[0],W,128,256),cy=lim(vis[1],H,72,144);
+ const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+ const tile=(x,y)=>MAPA[y]?.[x]||"A";
+ const path=(x,y)=>".HB".includes(tile(x,y));
+ const flor=(a,b,cor)=>{r(a+7,b+8,1,4,"#397a32");r(a+5,b+7,2,2,cor);r(a+8,b+6,2,2,cor);r(a+9,b+8,2,2,cor);r(a+6,b+9,2,2,cor);r(a+7,b+8,2,2,"#ffe88a")};
+ const arvore=(a,b,n)=>{r(a+2,b+13,12,3,"#0004");r(a+6,b+8,4,8,"#80502d");r(a+2,b+3,12,9,"#245b2c");r(a+4,b,9,9,"#2f7834");r(a+6,b+1,6,5,"#459744");r(a+3,b+5,4,4,"#347f38");r(a+10,b+5,4,4,"#347f38");if(n%3===0)r(a+6,b+2,2,2,"#78bd50")};
+ const pessoa=(a,b,corCab,corRoupa,anim=0)=>{r(a+3,b+13,10,3,"#0004");r(a+5,b+3,7,3,corCab);r(a+3,b+5,11,6,"#f0bd91");r(a+6,b+7,2,1,"#24202a");r(a+10,b+7,2,1,"#24202a");r(a+4,b+11,9,5,corRoupa);r(a+4,b+15,3,2,"#49352b");r(a+10,b+15,3,2,"#49352b");if(anim){r(a+3,b+15,3,2,"#49352b");r(a+11,b+15,3,2,"#49352b")}};
+ for(let y=cy>>4;y<H&&y*16<cy+144;y++)for(let x=cx>>4;x<W&&x*16<cx+256;x++){
+  const c=tile(x,y),a=x*16-cx,b=y*16-cy,n=(x*37+y*91+x*y*13)%17;
+  // Base de grama em pequenos tons, como um RPG portátil clássico.
+  r(a,b,16,16,"#70b94a");
+  for(let i=0;i<5;i++)r(a+(n*5+i*7)%15,b+(n*3+i*11)%15,1,2,i%2?"#91d45b":"#55983b");
+  if(c=="."){
+   r(a,b,16,16,"#e6dfb8");r(a+2,b+3,2,1,"#c6bd98");r(a+10,b+7,2,1,"#c6bd98");r(a+6,b+13,1,1,"#b8ad87");
+   if(tile(x,y-1)!="."&&tile(x,y-1)!="H")r(a,b,16,2,"#b3a77d");
+  }
+  if(c=="T"){
+   for(let i=0;i<7;i++){const u=a+1+(i*5+n)%14,v=b+2+(i*7)%11;r(u,v,2,5,"#26743a");r(u+1,v-1,2,5,"#3b963e");r(u+2,v+1,1,4,"#7bc84b")}
+   r(a+1,b+14,14,2,"#347c36");
+  }
+  if(c=="C"){
+   if(n%4===0)flor(a,b,"#f6d85d");else if(n%4===1)flor(a,b,"#f18b9b");else if(n%4===2){r(a+3,b+5,2,2,"#d9e9a0");r(a+11,b+11,2,2,"#d9e9a0")}
+  }
+  if(c=="A"){
+   if(!x||!y||x==W-1||y==H-1){r(a,b+5,16,3,"#9b6939");r(a,b+11,16,3,"#8a572f");r(a+2,b+2,3,13,"#a87842");r(a+11,b+2,3,13,"#a87842");r(a+5,b+1,6,14,"#6f482b")}
+   else arvore(a,b,n);
+  }
+  if(c=="H"){
+   // Centro de cura: telhado, fachada, porta e janelas em pixel art.
+   r(a-7,b+4,30,12,"#d9d2b8");r(a-9,b+2,34,5,"#7d8589");
+   for(let i=0;i<6;i++)r(a-7+i*5,b+1,3,5,i%2?"#aeb6b6":"#dfe4dc");
+   r(a-5,b+6,26,2,"#596b62");r(a-3,b+9,6,5,"#75b8d0");r(a+12,b+9,6,5,"#75b8d0");
+   r(a+6,b+9,5,7,"#765039");r(a+7,b+10,3,5,"#b27b42");r(a+8,b+12,1,1,"#f4d36b");
+  }
+  if(c=="B"){
+   flor(a,b,"#e9a0bd");
+  }
+ }
+ const agora=Date.now();
+ bichos=bichos.filter(m=>m.fim>agora);
+ if(bichos.length<4&&Math.random()<.04){
+  const x=(cx>>4)+(Math.random()*9|0),y=(cy>>4)+(Math.random()*9|0);
+  if(tile(x,y)=="T"&&!(x==pos[0]&&y==pos[1])&&!bichos.some(m=>m.x==x&&m.y==y)){const s=Object.keys(D).filter(k=>k!="rei"&&!k.endsWith("2"));bichos.push({x,y,k:s[Math.random()*s.length|0],fim:agora+4000})}
+ }
+ const coisas=[];
+ bichos.forEach(m=>coisas.push(["M",m,m.y,m.x*16-cx,m.y*16-cy]));
+ coisas.push(["P",0,vis[1],Math.round(vis[0]*16)-cx,Math.round(vis[1]*16)-cy]);
+ coisas.sort((p,q)=>p[2]-q[2]).forEach(([c,x,y,a,b])=>{
+  if(c=="M"){
+   const t=x.fim-agora,v=Math.max(0,Math.min(1,t/500,(4000-t)/300));g.save();g.globalAlpha=v;
+   g.font="13px system-ui";g.textAlign="center";g.fillStyle="#17351c";g.fillText(D[x.k][1],a+8,b+12-v*2);g.restore();
+   r(a+2,b+12,3,3,"#2c7336");r(a+7,b+13,3,2,"#408b3b");r(a+12,b+12,2,3,"#2c7336");
+  }
+  if(c=="P")pessoa(a,b,"#292329","#d94b36",andando&&((passo>>3)%2));
+ });
+}
+
+(function quadro(){
+ try{desenha()}catch(e){console.error("Erro ao desenhar o mapa:",e)}
+ requestAnimationFrame(quadro)
+})();
+try{inicio()}catch(e){
+ console.error("Erro ao iniciar Bichos do Vale:",e);
+ $("view").innerHTML='<div style="padding:20px;color:#fff;background:#7b2525;font:16px system-ui">O jogo encontrou um erro ao iniciar. Feche e abra este arquivo novamente.</div>';
+}
+</script>
+</body>
+</html>
